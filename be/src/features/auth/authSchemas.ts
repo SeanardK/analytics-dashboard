@@ -15,3 +15,9 @@ const newPassword = z
 export const registerSchema = z.object({ email, password: newPassword }).strict();
 
 export type RegisterInput = z.infer<typeof registerSchema>;
+
+export const loginSchema = z
+  .object({ email, password: z.string().min(1).max(200) })
+  .strict();
+
+export type LoginInput = z.infer<typeof loginSchema>;

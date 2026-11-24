@@ -41,6 +41,11 @@ export async function findUserByEmail(db: Db, email: string): Promise<UserDoc | 
   return usersCollection(db).findOne({ email });
 }
 
+export async function findUserById(db: Db, id: string): Promise<UserDoc | null> {
+  if (!ObjectId.isValid(id)) return null;
+  return usersCollection(db).findOne({ _id: new ObjectId(id) });
+}
+
 export async function ensureUserIndexes(db: Db): Promise<void> {
   await usersCollection(db).createIndex({ email: 1 }, { unique: true });
 }
