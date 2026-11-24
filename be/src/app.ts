@@ -1,4 +1,5 @@
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Db } from 'mongodb';
@@ -18,6 +19,7 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   app.use(helmet());
   app.use(cors({ origin: env().APP_URL, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
   app.use('/api', healthRoutes(db));
   app.use('/api/auth', authRoutes(db, options.authRateLimit ?? env().AUTH_RATE_LIMIT_PER_MINUTE));
   app.use(notFoundHandler);
