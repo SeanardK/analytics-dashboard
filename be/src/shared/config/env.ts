@@ -9,6 +9,13 @@ const schema = z.object({
   JWT_ACCESS_SECRET: z.string().min(32),
   ACCESS_TTL_SECONDS: z.coerce.number().int().min(30).default(900),
   REFRESH_TTL_DAYS: z.coerce.number().int().min(1).default(14),
+  BCRYPT_COST: z.coerce.number().int().min(4).max(15).default(12),
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  AUTH_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+  RUN_MIGRATIONS: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   COOKIE_SECURE: z
     .enum(['true', 'false'])
     .default('true')

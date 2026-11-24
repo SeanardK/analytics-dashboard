@@ -1,6 +1,7 @@
 import type { Express } from 'express';
 import type { Db } from 'mongodb';
-import { createApp } from '../../app.js';
+import { createApp, type AppOptions } from '../../app.js';
+import { ensureIndexes } from '../db/indexes.js';
 import { closeDb, connectDb } from '../db/mongo.js';
 
 export interface TestContext {
@@ -8,9 +9,10 @@ export interface TestContext {
   db: Db;
 }
 
-export async function startTestApp(): Promise<TestContext> {
+export async function startTestApp(options?: AppOptions): Promise<TestContext> {
   const db = await connectDb();
-  return { app: createApp(db), db };
+  await ensureIndexes(db);
+  return { app: createApp(db, options), db };
 }
 
 export async function stopTestApp(db: Db): Promise<void> {
