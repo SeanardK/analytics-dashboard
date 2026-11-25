@@ -4,7 +4,7 @@ import { env } from '../../shared/config/env.js';
 import { HttpError } from '../../shared/http/errors.js';
 import { signAccessToken } from './accessToken.js';
 import type { LoginInput, RegisterInput } from './authSchemas.js';
-import { issueRefreshToken } from './refreshTokens.js';
+import { issueRefreshToken, revokeFamilyOf, rotateRefreshToken } from './refreshTokens.js';
 import {
   findUserByEmail,
   findUserById,
@@ -50,4 +50,23 @@ export async function currentUser(db: Db, userId: string): Promise<PublicUser> {
   const user = await findUserById(db, userId);
   if (!user) throw new HttpError('UNAUTHENTICATED', 'Sign in again');
   return toPublicUser(user);
+}
+
+export async function refreshSession(db: Db, presented: string): Promise<Session> {
+  const result = await rotateRefreshToken(db, presented);
+  if (result.kind !== 'rotated') throw new HttpError('UNAUTHENTICATED', 'Sign in again');
+  const user = await findUserById(db, result.userId.toHexString());
+  if (!user) throw new HttpError('UNAUTHENTICATED', 'Sign in again');
+  const access = signAccessToken(user._id.toHexString());
+  return {
+    user: toPublicUser(user),
+    accessToken: access.token,
+    expiresIn: access.expiresIn,
+    refreshToken: result.token,
+    refreshExpiresAt: result.expiresAt,
+  };
+}
+
+export async function logout(db: Db, presented: string | undefined): Promise<void> {
+  if (presented) await revokeFamilyOf(db, presented);
 }
