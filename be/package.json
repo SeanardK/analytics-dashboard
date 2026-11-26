@@ -11,7 +11,9 @@
     "start": "node dist/server.js",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "seed": "tsx src/seedCli.ts",
+    "seed:prod": "node dist/seedCli.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
