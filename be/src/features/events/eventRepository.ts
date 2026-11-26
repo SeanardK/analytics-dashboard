@@ -9,6 +9,7 @@ export interface EventDoc {
   dimensions: Record<string, string>;
   occurredAt: Date;
   receivedAt: Date;
+  demo?: true;
 }
 
 export function eventsCollection(db: Db): Collection<EventDoc> {
@@ -35,4 +36,5 @@ export async function ensureEventIndexes(db: Db): Promise<void> {
   const events = eventsCollection(db);
   await events.createIndex({ ownerId: 1, occurredAt: 1 });
   await events.createIndex({ ownerId: 1, type: 1, occurredAt: 1 });
+  await events.createIndex({ ownerId: 1, demo: 1 }, { sparse: true });
 }
