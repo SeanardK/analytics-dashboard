@@ -24,3 +24,26 @@ export function checkRange(query: { from: Date; to: Date }, ctx: z.RefinementCtx
 export const totalQuerySchema = baseQuerySchema.strict().superRefine(checkRange);
 
 export type TotalQuery = z.output<typeof totalQuerySchema>;
+
+export const INTERVALS = ['hour', 'day', 'week', 'month'] as const;
+export type Interval = (typeof INTERVALS)[number];
+
+const HOUR_MAX_SPAN_DAYS = 7;
+
+export const seriesQuerySchema = baseQuerySchema
+  .extend({ interval: z.enum(INTERVALS) })
+  .strict()
+  .superRefine((query, ctx) => {
+    checkRange(query, ctx);
+    if (!(query.from instanceof Date) || !(query.to instanceof Date)) return;
+    const span = query.to.getTime() - query.from.getTime();
+    if (query.interval === 'hour' && span > HOUR_MAX_SPAN_DAYS * 86_400_000) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['interval'],
+        message: `Hourly data covers at most ${HOUR_MAX_SPAN_DAYS} days`,
+      });
+    }
+  });
+
+export type SeriesQuery = z.output<typeof seriesQuerySchema>;
