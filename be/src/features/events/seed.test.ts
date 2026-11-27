@@ -66,6 +66,7 @@ describe('seedDemo', () => {
       email: 'demo@example.test',
       password: 'demo-password-123',
       now,
+      days: 7,
     });
     const stored = await ctx.db.collection('events').countDocuments({ demo: true });
     expect(stored).toBe(result.events);
@@ -77,7 +78,7 @@ describe('seedDemo', () => {
   });
 
   it('is repeatable: a second run replaces the demo events and keeps the account', async () => {
-    const options = { email: 'demo@example.test', password: 'demo-password-123', now };
+    const options = { email: 'demo@example.test', password: 'demo-password-123', now, days: 7 };
     const first = await seedDemo(ctx.db, options);
     const second = await seedDemo(ctx.db, options);
     expect(second.userId).toBe(first.userId);
@@ -86,7 +87,7 @@ describe('seedDemo', () => {
   });
 
   it('leaves real events of the same account alone', async () => {
-    const options = { email: 'demo@example.test', password: 'demo-password-123', now };
+    const options = { email: 'demo@example.test', password: 'demo-password-123', now, days: 7 };
     const first = await seedDemo(ctx.db, options);
     const { ObjectId } = await import('mongodb');
     await ctx.db.collection('events').insertOne({

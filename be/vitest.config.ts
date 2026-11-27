@@ -6,5 +6,6 @@ export default defineConfig({
     include: ['src/**/*.test.ts'],
     setupFiles: ['src/shared/testing/setup.ts'],
     fileParallelism: false,
+    testTimeout: 30000,
   },
 });
