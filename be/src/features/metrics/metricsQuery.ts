@@ -47,3 +47,13 @@ export const seriesQuerySchema = baseQuerySchema
   });
 
 export type SeriesQuery = z.output<typeof seriesQuerySchema>;
+
+export const breakdownQuerySchema = baseQuerySchema
+  .extend({
+    dimension: z.string().regex(/^[a-z][a-z0-9_]{0,31}$/, { error: 'Use lowercase letters, digits, underscore' }),
+    limit: z.coerce.number().int().min(1).max(25).default(10),
+  })
+  .strict()
+  .superRefine(checkRange);
+
+export type BreakdownQuery = z.output<typeof breakdownQuerySchema>;

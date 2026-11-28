@@ -1,6 +1,6 @@
 import { ObjectId, type Db, type Document } from 'mongodb';
 import { eventsCollection } from '../events/eventRepository.js';
-import type { Interval, SeriesQuery, TotalQuery } from './metricsQuery.js';
+import type { BreakdownQuery, Interval, SeriesQuery, TotalQuery } from './metricsQuery.js';
 
 export interface TotalResult {
   value: number;
@@ -103,4 +103,55 @@ export async function series(
 
   const byBucket = new Map(rows.map((row) => [row._id.getTime(), row.value]));
   return boundaries.map(({ t }) => ({ t: t.toISOString(), value: byBucket.get(t.getTime()) ?? 0 }));
+}
+
+export interface BreakdownItem {
+  key: string;
+  value: number;
+}
+
+export async function breakdown(db: Db, ownerId: string, query: BreakdownQuery): Promise<BreakdownItem[]> {
+  const rows = await eventsCollection(db)
+    .aggregate<{ items: BreakdownItem[] }>([
+      {
+        $match: {
+          ownerId: new ObjectId(ownerId),
+          type: query.type,
+          occurredAt: { $gte: query.from, $lt: query.to },
+        },
+      },
+      {
+        $group: {
+          _id: { $ifNull: [`$dimensions.${query.dimension}`, '(none)'] },
+          value: query.agg === 'count' ? { $sum: 1 } : { $sum: '$value' },
+        },
+      },
+      { $sort: { value: -1, _id: 1 } },
+      { $group: { _id: null, items: { $push: { key: '$_id', value: { $round: ['$value', 2] } } } } },
+      {
+        $set: {
+          top: { $slice: ['$items', query.limit] },
+          rest: { $slice: ['$items', query.limit, 1_000_000] },
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          items: {
+            $concatArrays: [
+              '$top',
+              {
+                $cond: [
+                  { $gt: [{ $size: '$rest' }, 0] },
+                  [{ key: 'Other', value: { $round: [{ $sum: '$rest.value' }, 2] } }],
+                  [],
+                ],
+              },
+            ],
+          },
+        },
+      },
+    ])
+    .toArray();
+  return rows[0]?.items ?? [];
 }

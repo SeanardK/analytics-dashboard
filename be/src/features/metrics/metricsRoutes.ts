@@ -2,8 +2,8 @@ import { Router } from 'express';
 import type { Db } from 'mongodb';
 import { parseWith } from '../../shared/http/validate.js';
 import { currentUserId, requireAuth } from '../auth/requireAuth.js';
-import { seriesQuerySchema, totalQuerySchema } from './metricsQuery.js';
-import { series, totals } from './metricsRepository.js';
+import { breakdownQuerySchema, seriesQuerySchema, totalQuerySchema } from './metricsQuery.js';
+import { breakdown, series, totals } from './metricsRepository.js';
 
 export function metricsRoutes(db: Db): Router {
   const router = Router();
@@ -19,6 +19,12 @@ export function metricsRoutes(db: Db): Router {
     const query = parseWith(seriesQuerySchema, req.query);
     const points = await series(db, currentUserId(req), query);
     res.json({ interval: query.interval, points });
+  });
+
+  router.get('/breakdown', async (req, res) => {
+    const query = parseWith(breakdownQuerySchema, req.query);
+    const items = await breakdown(db, currentUserId(req), query);
+    res.json({ dimension: query.dimension, items });
   });
 
   return router;
