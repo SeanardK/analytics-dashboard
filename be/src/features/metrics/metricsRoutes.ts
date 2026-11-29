@@ -3,7 +3,7 @@ import type { Db } from 'mongodb';
 import { parseWith } from '../../shared/http/validate.js';
 import { currentUserId, requireAuth } from '../auth/requireAuth.js';
 import { breakdownQuerySchema, seriesQuerySchema, totalQuerySchema } from './metricsQuery.js';
-import { breakdown, series, totals } from './metricsRepository.js';
+import { breakdown, meta, series, totals } from './metricsRepository.js';
 
 export function metricsRoutes(db: Db): Router {
   const router = Router();
@@ -25,6 +25,10 @@ export function metricsRoutes(db: Db): Router {
     const query = parseWith(breakdownQuerySchema, req.query);
     const items = await breakdown(db, currentUserId(req), query);
     res.json({ dimension: query.dimension, items });
+  });
+
+  router.get('/meta', async (req, res) => {
+    res.json(await meta(db, currentUserId(req)));
   });
 
   return router;
