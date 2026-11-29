@@ -4,7 +4,49 @@ export const MAX_SPAN_DAYS = 366;
 
 const isoDate = z.iso.datetime({ offset: true }).transform((value) => new Date(value));
 
+export const MAX_DIM_FILTERS = 5;
+
+const dimKey = /^[a-z][a-z0-9_]{0,31}$/;
+
+const dimParam = z.preprocess(
+  (value) => (value === undefined ? [] : Array.isArray(value) ? value : [value]),
+  z
+    .array(z.string())
+    .max(MAX_DIM_FILTERS, { error: `Use at most ${MAX_DIM_FILTERS} filters` })
+    .transform((items, ctx) => {
+      const filters: Record<string, string> = {};
+      for (const item of items) {
+        const split = item.indexOf(':');
+        const key = split > 0 ? item.slice(0, split) : '';
+        const value = split > 0 ? item.slice(split + 1) : '';
+        if (!dimKey.test(key) || value.length < 1 || value.length > 64) {
+          ctx.addIssue({ code: 'custom', message: 'Use key:value, for example country:ID' });
+          return z.NEVER;
+        }
+        if (key in filters) {
+          ctx.addIssue({ code: 'custom', message: `Filter ${key} is given twice` });
+          return z.NEVER;
+        }
+        filters[key] = value;
+      }
+      return filters;
+    }),
+);
+
+const timezone = z.string().refine(
+  (value) => {
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: value });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { error: 'Use an IANA time zone, for example Asia/Jakarta' },
+);
+
 export const baseQuerySchema = z.object({
+  dim: dimParam,
   from: isoDate,
   to: isoDate,
   type: z.string().regex(/^[a-z][a-z0-9_]{0,63}$/, { error: 'Use lowercase letters, digits, underscore' }),
@@ -31,7 +73,7 @@ export type Interval = (typeof INTERVALS)[number];
 const HOUR_MAX_SPAN_DAYS = 7;
 
 export const seriesQuerySchema = baseQuerySchema
-  .extend({ interval: z.enum(INTERVALS) })
+  .extend({ interval: z.enum(INTERVALS), tz: timezone.default('UTC') })
   .strict()
   .superRefine((query, ctx) => {
     checkRange(query, ctx);

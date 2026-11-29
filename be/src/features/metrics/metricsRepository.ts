@@ -2,6 +2,20 @@ import { ObjectId, type Db, type Document } from 'mongodb';
 import { eventsCollection } from '../events/eventRepository.js';
 import type { BreakdownQuery, Interval, SeriesQuery, TotalQuery } from './metricsQuery.js';
 
+interface Scope {
+  type: string;
+  dim: Record<string, string>;
+}
+
+function matchStage(ownerId: string, scope: Scope, from: Date, to: Date): Document {
+  const dimensions = Object.fromEntries(
+    Object.entries(scope.dim).map(([key, value]) => [`dimensions.${key}`, value]),
+  );
+  return {
+    $match: { ownerId: new ObjectId(ownerId), type: scope.type, occurredAt: { $gte: from, $lt: to }, ...dimensions },
+  };
+}
+
 export interface TotalResult {
   value: number;
   previous: { value: number };
@@ -12,13 +26,7 @@ export async function totals(db: Db, ownerId: string, query: TotalQuery): Promis
   const previousFrom = new Date(query.from.getTime() - span);
   const rows = await eventsCollection(db)
     .aggregate<{ _id: 'current' | 'previous'; value: number }>([
-      {
-        $match: {
-          ownerId: new ObjectId(ownerId),
-          type: query.type,
-          occurredAt: { $gte: previousFrom, $lt: query.to },
-        },
-      },
+      matchStage(ownerId, query, previousFrom, query.to),
       {
         $group: {
           _id: { $cond: [{ $gte: ['$occurredAt', query.from] }, 'current', 'previous'] },
@@ -54,8 +62,8 @@ export async function series(
   db: Db,
   ownerId: string,
   query: SeriesQuery,
-  timezone = 'UTC',
 ): Promise<SeriesPoint[]> {
+  const timezone = query.tz;
   const span = query.to.getTime() - query.from.getTime();
   const buckets = Math.ceil(span / UNIT_MS[query.interval]) + 2;
 
@@ -84,13 +92,7 @@ export async function series(
 
   const rows = await eventsCollection(db)
     .aggregate<{ _id: Date; value: number }>([
-      {
-        $match: {
-          ownerId: new ObjectId(ownerId),
-          type: query.type,
-          occurredAt: { $gte: query.from, $lt: query.to },
-        },
-      },
+      matchStage(ownerId, query, query.from, query.to),
       {
         $group: {
           _id: truncExpression('$occurredAt', query.interval, timezone),
@@ -113,13 +115,7 @@ export interface BreakdownItem {
 export async function breakdown(db: Db, ownerId: string, query: BreakdownQuery): Promise<BreakdownItem[]> {
   const rows = await eventsCollection(db)
     .aggregate<{ items: BreakdownItem[] }>([
-      {
-        $match: {
-          ownerId: new ObjectId(ownerId),
-          type: query.type,
-          occurredAt: { $gte: query.from, $lt: query.to },
-        },
-      },
+      matchStage(ownerId, query, query.from, query.to),
       {
         $group: {
           _id: { $ifNull: [`$dimensions.${query.dimension}`, '(none)'] },
@@ -154,4 +150,37 @@ export async function breakdown(db: Db, ownerId: string, query: BreakdownQuery):
     ])
     .toArray();
   return rows[0]?.items ?? [];
+}
+
+export interface Meta {
+  types: string[];
+  dimensions: Record<string, string[]>;
+}
+
+const META_VALUES_PER_KEY = 50;
+
+export async function meta(db: Db, ownerId: string): Promise<Meta> {
+  const owner = new ObjectId(ownerId);
+  const since = new Date(Date.now() - 366 * 86_400_000);
+  const events = eventsCollection(db);
+  const types = (await events.distinct('type', { ownerId: owner, occurredAt: { $gte: since } })).sort();
+  const rows = await events
+    .aggregate<{ _id: string; values: string[] }>([
+      { $match: { ownerId: owner, occurredAt: { $gte: since } } },
+      { $project: { pairs: { $objectToArray: '$dimensions' } } },
+      { $unwind: '$pairs' },
+      { $group: { _id: { key: '$pairs.k', value: '$pairs.v' }, n: { $sum: 1 } } },
+      { $sort: { n: -1, '_id.value': 1 } },
+      { $group: { _id: '$_id.key', values: { $push: '$_id.value' } } },
+      {
+        $project: {
+          values: { $sortArray: { input: { $slice: ['$values', META_VALUES_PER_KEY] }, sortBy: 1 } },
+        },
+      },
+    ])
+    .toArray();
+  return {
+    types,
+    dimensions: Object.fromEntries(rows.sort((a, b) => a._id.localeCompare(b._id)).map((row) => [row._id, row.values])),
+  };
 }

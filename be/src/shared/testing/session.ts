@@ -1,8 +1,8 @@
 import request from 'supertest';
-import type { Express } from 'express';
+import type { Server } from 'node:http';
 
 export async function signUp(
-  app: Express,
+  app: Server,
   email: string,
   password = 'long-enough-password',
 ): Promise<{ token: string; id: string }> {
