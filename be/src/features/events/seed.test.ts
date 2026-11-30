@@ -55,6 +55,7 @@ describe('seedDemo', () => {
   beforeEach(async () => {
     await ctx.db.collection('users').deleteMany({});
     await ctx.db.collection('events').deleteMany({});
+    await ctx.db.collection('dashboards').deleteMany({});
   });
 
   afterAll(async () => {
@@ -84,6 +85,16 @@ describe('seedDemo', () => {
     expect(second.userId).toBe(first.userId);
     expect(await ctx.db.collection('events').countDocuments()).toBe(first.events);
     expect(await ctx.db.collection('users').countDocuments()).toBe(1);
+  });
+
+  it('creates one demo dashboard and does not duplicate it on a rerun', async () => {
+    const options = { email: 'demo@example.test', password: 'demo-password-123', now, days: 7 };
+    await seedDemo(ctx.db, options);
+    await seedDemo(ctx.db, options);
+    const dashboards = await ctx.db.collection('dashboards').find({}).toArray();
+    expect(dashboards).toHaveLength(1);
+    expect(dashboards[0]?.name).toBe('Demo overview');
+    expect(dashboards[0]?.widgets.length).toBeGreaterThan(5);
   });
 
   it('leaves real events of the same account alone', async () => {
