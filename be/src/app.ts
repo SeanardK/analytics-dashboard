@@ -4,6 +4,7 @@ import express, { type Express } from 'express';
 import helmet from 'helmet';
 import type { Db } from 'mongodb';
 import { authRoutes } from './features/auth/authRoutes.js';
+import { dashboardRoutes } from './features/dashboards/dashboardRoutes.js';
 import { eventRoutes } from './features/events/eventRoutes.js';
 import { metricsRoutes } from './features/metrics/metricsRoutes.js';
 import { healthRoutes } from './features/health/healthRoutes.js';
@@ -25,6 +26,7 @@ export function createApp(db: Db, options: AppOptions = {}): Express {
   app.use(cookieParser());
   app.use('/api', healthRoutes(db));
   app.use('/api/events', eventRoutes(db, options.ingestRateLimit ?? env().INGEST_RATE_LIMIT_PER_MINUTE));
+  app.use('/api/dashboards', dashboardRoutes(db));
   app.use('/api/metrics', metricsRoutes(db));
   app.use('/api/auth', authRoutes(db, options.authRateLimit ?? env().AUTH_RATE_LIMIT_PER_MINUTE));
   app.use(notFoundHandler);
