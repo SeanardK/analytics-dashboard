@@ -1,6 +1,8 @@
 import bcrypt from 'bcryptjs';
 import { ObjectId, type Db } from 'mongodb';
 import { env } from '../../shared/config/env.js';
+import { dashboardsCollection, insertDashboard } from '../dashboards/dashboardRepository.js';
+import { DEMO_DASHBOARD_NAME, demoDashboard } from '../dashboards/demoDashboard.js';
 import { findUserByEmail, insertUser } from '../auth/userRepository.js';
 import { generateDemoEvents } from './demoData.js';
 import { eventsCollection, type EventDoc } from './eventRepository.js';
@@ -46,5 +48,7 @@ export async function seedDemo(db: Db, options: SeedOptions): Promise<SeedResult
     }));
     await events.insertMany(docs, { ordered: false });
   }
+  await dashboardsCollection(db).deleteMany({ ownerId: user._id, name: DEMO_DASHBOARD_NAME });
+  await insertDashboard(db, user._id.toHexString(), demoDashboard);
   return { userId: user._id.toHexString(), events: generated.length };
 }

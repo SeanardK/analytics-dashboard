@@ -30,6 +30,18 @@ export function dashboardsCollection(db: Db): Collection<DashboardDoc> {
   return db.collection<DashboardDoc>('dashboards');
 }
 
+export async function listDashboards(db: Db, ownerId: string): Promise<DashboardDoc[]> {
+  return dashboardsCollection(db)
+    .find({ ownerId: new ObjectId(ownerId) })
+    .sort({ updatedAt: -1, _id: 1 })
+    .toArray();
+}
+
+export async function findDashboard(db: Db, ownerId: string, id: string): Promise<DashboardDoc | null> {
+  if (!ObjectId.isValid(id)) return null;
+  return dashboardsCollection(db).findOne({ _id: new ObjectId(id), ownerId: new ObjectId(ownerId) });
+}
+
 export async function countDashboards(db: Db, ownerId: string): Promise<number> {
   return dashboardsCollection(db).countDocuments({ ownerId: new ObjectId(ownerId) });
 }

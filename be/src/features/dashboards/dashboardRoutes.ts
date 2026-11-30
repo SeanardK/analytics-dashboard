@@ -6,7 +6,9 @@ import { currentUserId, requireAuth } from '../auth/requireAuth.js';
 import {
   countDashboards,
   deleteDashboard,
+  findDashboard,
   insertDashboard,
+  listDashboards,
   replaceDashboard,
   toView,
 } from './dashboardRepository.js';
@@ -15,6 +17,17 @@ import { MAX_DASHBOARDS, dashboardInputSchema } from './dashboardSchemas.js';
 export function dashboardRoutes(db: Db): Router {
   const router = Router();
   router.use(requireAuth);
+
+  router.get('/', async (req, res) => {
+    const docs = await listDashboards(db, currentUserId(req));
+    res.json({ dashboards: docs.map(toView) });
+  });
+
+  router.get('/:id', async (req, res) => {
+    const doc = await findDashboard(db, currentUserId(req), String(req.params.id));
+    if (!doc) throw new HttpError('NOT_FOUND', 'Dashboard not found');
+    res.json(toView(doc));
+  });
 
   router.post('/', async (req, res) => {
     const owner = currentUserId(req);
