@@ -4,11 +4,8 @@ import { Button } from '@/components/Button';
 import { StateMessage } from '@/components/StateMessage';
 import { ROUTES } from '@/constants/routes';
 import { CreateDashboardDialog } from '@/features/dashboards/Components/CreateDashboardDialog';
-import { WidgetBody } from '@/features/dashboards/Components/WidgetBody';
-import { CrosshairProvider } from '@/features/dashboards/Components/Crosshair';
 import { DashboardQueryProvider } from '@/features/dashboards/DashboardQuery';
-import { DashboardGrid } from '@/features/dashboards/Components/DashboardGrid';
-import { seriesColorIndexes } from '@/features/dashboards/utils/series-order';
+import { DashboardBody } from '@/features/dashboards/Sections/DashboardBody';
 import { useDashboards } from '@/features/dashboards/hooks/useDashboards';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 
@@ -69,12 +66,9 @@ export function DashboardSection() {
     if (current.widgets.length === 0) {
       return <StateMessage tone="empty" title="This dashboard has no widgets yet" />;
     }
-    const colors = seriesColorIndexes(current.widgets);
     return (
       <DashboardQueryProvider key={current.id}>
-        <CrosshairProvider>
-          <DashboardGrid widgets={current.widgets} renderWidget={(widget) => <WidgetBody widget={widget} colorIndex={colors.get(widget.id) ?? 0} />} />
-        </CrosshairProvider>
+        <DashboardBody dashboard={current} />
       </DashboardQueryProvider>
     );
   }

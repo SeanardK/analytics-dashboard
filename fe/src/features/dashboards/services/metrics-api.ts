@@ -82,3 +82,20 @@ export function fetchBreakdown(
     },
   });
 }
+
+export type MetricsMeta = { types: string[]; dimensions: Record<string, string[]> };
+
+export function fetchMeta(signal?: AbortSignal): Promise<MetricsMeta> {
+  return request('/metrics/meta', {
+    signal,
+    parse: (data) => {
+      if (!isRecord(data)) throw new Error('Unexpected response: meta');
+      const dimensions: Record<string, string[]> = {};
+      for (const [key, values] of Object.entries(readRecord(data, 'dimensions'))) {
+        if (!Array.isArray(values) || values.some((value) => typeof value !== 'string')) throw new Error('Unexpected response: dimensions');
+        dimensions[key] = values.filter((value): value is string => typeof value === 'string');
+      }
+      return { types: readArray(data, 'types').filter((item): item is string => typeof item === 'string'), dimensions };
+    },
+  });
+}

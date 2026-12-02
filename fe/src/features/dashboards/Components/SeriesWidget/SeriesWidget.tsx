@@ -11,9 +11,10 @@ import { useAsyncData } from '@/hooks/useAsyncData';
 export function SeriesWidget({ widget, colorIndex }: { widget: SeriesWidgetConfig; colorIndex: number }) {
   const query = useDashboardQuery();
   const days = spanDays(query.range);
-  const interval = effectiveInterval(widget.interval, days);
+  const wanted = query.interval ?? widget.interval;
+  const interval = effectiveInterval(wanted, days);
   const timeZone = browserTimeZone();
-  const key = JSON.stringify(['series', query, widget.type, widget.agg, interval, timeZone]);
+  const key = JSON.stringify(['series', query.range, query.filters, widget.type, widget.agg, interval, timeZone]);
   const { state, retry } = useAsyncData(key, (signal) => fetchSeries(query, widget, interval, timeZone, signal));
 
   if (state.status === 'loading') return <StateMessage compact tone="loading" title="Loading" />;
@@ -39,7 +40,7 @@ export function SeriesWidget({ widget, colorIndex }: { widget: SeriesWidgetConfi
       agg={widget.agg}
       color={seriesColor(colorIndex)}
       chartId={widget.id}
-      note={interval !== widget.interval ? `Shown per ${interval} because hourly data is limited to ${HOURLY_MAX_DAYS} days.` : undefined}
+      note={interval !== wanted ? `Shown per ${interval} because hourly data is limited to ${HOURLY_MAX_DAYS} days.` : undefined}
     />
   );
 }
