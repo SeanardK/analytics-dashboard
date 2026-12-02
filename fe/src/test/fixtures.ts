@@ -22,6 +22,9 @@ export const DEMO_DASHBOARDS = [
 ];
 
 export const metricsHandlers = [
+  http.get('/api/metrics/meta', () =>
+    HttpResponse.json({ types: ['page_view', 'signup'], dimensions: { country: ['ID', 'US', 'SG'], device: ['mobile', 'desktop'] } }),
+  ),
   http.get('/api/metrics/breakdown', () =>
     HttpResponse.json({ dimension: 'country', items: [{ key: 'Indonesia', value: 40 }, { key: 'Other', value: 10 }] }),
   ),

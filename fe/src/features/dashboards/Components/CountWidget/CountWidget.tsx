@@ -9,7 +9,7 @@ import { useAsyncData } from '@/hooks/useAsyncData';
 
 export function CountWidget({ widget }: { widget: CountWidgetConfig }) {
   const query = useDashboardQuery();
-  const key = JSON.stringify(['total', query, widget.type, widget.agg]);
+  const key = JSON.stringify(['total', query.range, query.filters, widget.type, widget.agg]);
   const { state, retry } = useAsyncData(key, (signal) => fetchTotal(query, widget, signal));
 
   if (state.status === 'loading') return <StateMessage compact tone="loading" title="Loading" />;

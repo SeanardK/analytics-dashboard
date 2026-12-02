@@ -8,13 +8,14 @@ import { sortWidgets } from '@/features/dashboards/utils/sort-widgets';
 export type DashboardGridProps = {
   widgets: Widget[];
   renderWidget: (widget: Widget) => ReactNode;
+  tagFor?: (widget: Widget) => string;
 };
 
-export function DashboardGrid({ widgets, renderWidget }: DashboardGridProps) {
+export function DashboardGrid({ widgets, renderWidget, tagFor = widgetTag }: DashboardGridProps) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-12">
       {sortWidgets(widgets).map((widget) => (
-        <WidgetFrame key={widget.id} title={widget.title} tag={widgetTag(widget)} className={widgetSizeClasses(widget.layout)}>
+        <WidgetFrame key={widget.id} title={widget.title} tag={tagFor(widget)} className={widgetSizeClasses(widget.layout)}>
           {renderWidget(widget)}
         </WidgetFrame>
       ))}

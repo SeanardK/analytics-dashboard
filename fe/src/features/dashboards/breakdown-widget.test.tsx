@@ -25,7 +25,7 @@ describe('breakdown widget', () => {
     const widget = await renderCountry();
     const list = await widget.findByRole('list', { name: 'Page views by country, by country' });
     const rows = within(list).getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual(['Indonesia4,859', 'Singapore1,441', 'Other958']);
+    expect(rows.map((row) => row.textContent)).toEqual(['Indonesia 4,859, filter by country', 'Singapore 1,441, filter by country', 'Other 958']);
   });
 
   it('scales each bar against the largest value', async () => {

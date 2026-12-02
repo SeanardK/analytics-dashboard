@@ -29,6 +29,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+export const Selectable: Story = { args: { dimension: 'country', onSelect: () => undefined } };
 export const Sum: Story = { args: { agg: 'sum', items: [{ key: 'pro', value: 1204.5 }, { key: 'team', value: 310 }] } };
 export const LongLabel: Story = {
   args: { items: [{ key: 'A very long referrer name that should truncate instead of breaking the layout of the widget', value: 120 }, { key: 'short', value: 3 }] },
