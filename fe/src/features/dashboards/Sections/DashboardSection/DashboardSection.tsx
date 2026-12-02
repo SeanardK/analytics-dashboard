@@ -4,6 +4,8 @@ import { Button } from '@/components/Button';
 import { StateMessage } from '@/components/StateMessage';
 import { ROUTES } from '@/constants/routes';
 import { CreateDashboardDialog } from '@/features/dashboards/Components/CreateDashboardDialog';
+import { WidgetBody } from '@/features/dashboards/Components/WidgetBody';
+import { DashboardQueryProvider } from '@/features/dashboards/DashboardQuery';
 import { DashboardGrid } from '@/features/dashboards/Components/DashboardGrid';
 import { useDashboards } from '@/features/dashboards/hooks/useDashboards';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -65,7 +67,11 @@ export function DashboardSection() {
     if (current.widgets.length === 0) {
       return <StateMessage tone="empty" title="This dashboard has no widgets yet" />;
     }
-    return <DashboardGrid widgets={current.widgets} />;
+    return (
+      <DashboardQueryProvider key={current.id}>
+        <DashboardGrid widgets={current.widgets} renderWidget={(widget) => <WidgetBody widget={widget} />} />
+      </DashboardQueryProvider>
+    );
   }
 
   return (
