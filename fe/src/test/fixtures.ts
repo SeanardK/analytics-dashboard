@@ -21,6 +21,10 @@ export const DEMO_DASHBOARDS = [
   { id: 'd2', name: 'Demo empty', widgets: [], updatedAt: '2026-12-01T11:00:00.000Z' },
 ];
 
+export const metricsHandlers = [
+  http.get('/api/metrics/total', () => HttpResponse.json({ value: 12066, previous: { value: 9411 }, from: 'a', to: 'b' })),
+];
+
 export const dashboardsHandlers = [http.get('/api/dashboards', () => HttpResponse.json({ dashboards: DEMO_DASHBOARDS }))];
 
 export const signedOutHandlers = [
@@ -31,4 +35,5 @@ export const signedInHandlers = [
   http.post('/api/auth/refresh', () => HttpResponse.json(sessionBody())),
   http.post('/api/auth/logout', () => new HttpResponse(null, { status: 204 })),
   ...dashboardsHandlers,
+  ...metricsHandlers,
 ];
