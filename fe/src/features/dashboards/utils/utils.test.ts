@@ -1,6 +1,7 @@
 import { presetRange, spanDays } from '@/features/dashboards/utils/date-range';
 import { computeDelta, formatMetricValue } from '@/features/dashboards/utils/format-metric';
 import { widgetSizeClasses } from '@/features/dashboards/utils/grid-classes';
+import { packLayout } from '@/features/dashboards/utils/layout';
 import { sortWidgets } from '@/features/dashboards/utils/sort-widgets';
 import type { Widget } from '@/features/dashboards/types';
 
@@ -50,5 +51,23 @@ describe('sortWidgets', () => {
     const input = [make('c', 4, 2), make('b', 4, 0), make('a', 0, 0)];
     expect(sortWidgets(input).map((w) => w.id)).toEqual(['a', 'b', 'c']);
     expect(input.map((w) => w.id)).toEqual(['c', 'b', 'a']);
+  });
+});
+
+describe('packLayout', () => {
+  const make = (id: string, w: number, h: number): Widget => ({ id, kind: 'count', title: id, type: 't', agg: 'count', layout: { x: 9, y: 9, w, h } });
+
+  it('fills rows left to right and starts a row below the tallest widget', () => {
+    const packed = packLayout([make('a', 4, 2), make('b', 8, 4), make('c', 4, 2), make('d', 12, 3)]);
+    expect(packed.map((widget) => [widget.id, widget.layout.x, widget.layout.y])).toEqual([
+      ['a', 0, 0],
+      ['b', 4, 0],
+      ['c', 0, 4],
+      ['d', 0, 6],
+    ]);
+  });
+
+  it('returns nothing for nothing', () => {
+    expect(packLayout([])).toEqual([]);
   });
 });

@@ -9,5 +9,7 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = {};
 export const Secondary: Story = { args: { variant: 'secondary' } };
 export const Ghost: Story = { args: { variant: 'ghost' } };
+export const Danger: Story = { args: { variant: 'danger', children: 'Delete dashboard' } };
+export const Small: Story = { args: { size: 'sm' } };
 export const Loading: Story = { args: { loading: true, children: 'Saving' } };
 export const Disabled: Story = { args: { disabled: true } };

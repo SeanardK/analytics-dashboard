@@ -5,7 +5,7 @@ import {
   type DashboardsStatus,
 } from '@/features/dashboards/DashboardsProvider/DashboardsContext';
 import * as dashboardsApi from '@/features/dashboards/services/dashboards-api';
-import type { Dashboard } from '@/features/dashboards/types';
+import type { Dashboard, DashboardInput } from '@/features/dashboards/types';
 
 type State = { status: DashboardsStatus; dashboards: Dashboard[]; error: string | null };
 
@@ -40,9 +40,20 @@ export function DashboardsProvider({ children }: { children: ReactNode }) {
     return created;
   }, []);
 
+  const save = useCallback(async (id: string, input: DashboardInput) => {
+    const saved = await dashboardsApi.updateDashboard(id, input);
+    setState((current) => ({ ...current, dashboards: current.dashboards.map((item) => (item.id === id ? saved : item)) }));
+    return saved;
+  }, []);
+
+  const remove = useCallback(async (id: string) => {
+    await dashboardsApi.deleteDashboard(id);
+    setState((current) => ({ ...current, dashboards: current.dashboards.filter((item) => item.id !== id) }));
+  }, []);
+
   const value = useMemo<DashboardsContextValue>(
-    () => ({ status: state.status, dashboards: state.dashboards, error: state.error, reload, create }),
-    [state, reload, create],
+    () => ({ status: state.status, dashboards: state.dashboards, error: state.error, reload, create, save, remove }),
+    [state, reload, create, save, remove],
   );
 
   return <DashboardsContext.Provider value={value}>{children}</DashboardsContext.Provider>;
