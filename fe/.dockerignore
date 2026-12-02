@@ -1,0 +1,9 @@
+node_modules
+dist
+storybook-static
+coverage
+.env
+.env.*
+.git
+*.log
+*.tsbuildinfo
