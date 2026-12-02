@@ -45,3 +45,11 @@ export function listDashboards(signal?: AbortSignal): Promise<Dashboard[]> {
 export function createDashboard(input: DashboardInput): Promise<Dashboard> {
   return request('/dashboards', { method: 'POST', body: input, parse: parseDashboard });
 }
+
+export function updateDashboard(id: string, input: DashboardInput): Promise<Dashboard> {
+  return request(`/dashboards/${encodeURIComponent(id)}`, { method: 'PUT', body: input, parse: parseDashboard });
+}
+
+export function deleteDashboard(id: string): Promise<void> {
+  return request(`/dashboards/${encodeURIComponent(id)}`, { method: 'DELETE', parse: () => undefined });
+}

@@ -18,7 +18,7 @@ export function AppHeader({ email, onSignOut, signingOut = false, nav }: AppHead
       <div className="flex min-w-0 flex-1 items-stretch">{nav}</div>
       <div className="flex items-center gap-3 pl-3">
         <span className="hidden max-w-56 truncate text-sm text-muted sm:block">{email}</span>
-        <Button variant="ghost" onClick={onSignOut} loading={signingOut} className="h-8 px-3">
+        <Button variant="ghost" size="sm" onClick={onSignOut} loading={signingOut}>
           Sign out
         </Button>
       </div>

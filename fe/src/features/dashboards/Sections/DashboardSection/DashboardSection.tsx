@@ -63,9 +63,6 @@ export function DashboardSection() {
         />
       );
     }
-    if (current.widgets.length === 0) {
-      return <StateMessage tone="empty" title="This dashboard has no widgets yet" />;
-    }
     return (
       <DashboardQueryProvider key={current.id}>
         <DashboardBody dashboard={current} />
