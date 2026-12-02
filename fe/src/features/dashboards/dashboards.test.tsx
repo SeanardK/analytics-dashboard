@@ -17,7 +17,7 @@ describe('dashboards', () => {
 
     const trend = screen.getByRole('region', { name: 'Page views over time' });
     expect(trend).toHaveClass('md:col-span-8');
-    expect(within(trend).getByText('Count of page_view events, per day')).toBeInTheDocument();
+    expect(await within(trend).findByText(/3 points from Nov 1 to Nov 3/)).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Page views by country' })).toHaveClass('md:col-span-4');
   });
 

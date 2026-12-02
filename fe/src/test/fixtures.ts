@@ -22,6 +22,9 @@ export const DEMO_DASHBOARDS = [
 ];
 
 export const metricsHandlers = [
+  http.get('/api/metrics/series', () =>
+    HttpResponse.json({ interval: 'day', points: [1, 3, 2].map((value, index) => ({ t: new Date(2026, 10, 1 + index).toISOString(), value })) }),
+  ),
   http.get('/api/metrics/total', () => HttpResponse.json({ value: 12066, previous: { value: 9411 }, from: 'a', to: 'b' })),
 ];
 
