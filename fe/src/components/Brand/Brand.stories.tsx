@@ -5,3 +5,5 @@ const meta = { title: 'Components/Brand', component: Brand } satisfies Meta<type
 export default meta;
 
 export const Default: StoryObj<typeof meta> = {};
+
+export const Compact: StoryObj<typeof meta> = { args: { compact: true } };
