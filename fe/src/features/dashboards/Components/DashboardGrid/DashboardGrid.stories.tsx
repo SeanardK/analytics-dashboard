@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CountDisplay } from '@/features/dashboards/Components/CountWidget';
 import { DashboardGrid } from '@/features/dashboards/Components/DashboardGrid';
 import { DEMO_WIDGETS } from '@/features/dashboards/demo-data';
-import { describeWidget } from '@/features/dashboards/utils/describe-widget';
 
 const meta = {
   title: 'Dashboards/DashboardGrid',
@@ -13,7 +12,7 @@ const meta = {
       widget.kind === 'count' ? (
         <CountDisplay value={1234} previous={1000} agg={widget.agg} spanDays={30} />
       ) : (
-        <p className="text-sm text-muted">{describeWidget(widget)}</p>
+        <p className="text-sm text-muted">Chart for {widget.title}</p>
       ),
   },
 } satisfies Meta<typeof DashboardGrid>;

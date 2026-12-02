@@ -22,6 +22,9 @@ export const DEMO_DASHBOARDS = [
 ];
 
 export const metricsHandlers = [
+  http.get('/api/metrics/breakdown', () =>
+    HttpResponse.json({ dimension: 'country', items: [{ key: 'Indonesia', value: 40 }, { key: 'Other', value: 10 }] }),
+  ),
   http.get('/api/metrics/series', () =>
     HttpResponse.json({ interval: 'day', points: [1, 3, 2].map((value, index) => ({ t: new Date(2026, 10, 1 + index).toISOString(), value })) }),
   ),

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { WidgetFrame } from '@/features/dashboards/Components/WidgetFrame';
 import type { Widget } from '@/features/dashboards/types';
-import { widgetTag } from '@/features/dashboards/utils/describe-widget';
+import { widgetTag } from '@/features/dashboards/utils/widget-tag';
 import { widgetSizeClasses } from '@/features/dashboards/utils/grid-classes';
 import { sortWidgets } from '@/features/dashboards/utils/sort-widgets';
 

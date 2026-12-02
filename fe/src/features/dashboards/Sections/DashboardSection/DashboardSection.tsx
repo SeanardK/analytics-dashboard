@@ -5,7 +5,7 @@ import { StateMessage } from '@/components/StateMessage';
 import { ROUTES } from '@/constants/routes';
 import { CreateDashboardDialog } from '@/features/dashboards/Components/CreateDashboardDialog';
 import { WidgetBody } from '@/features/dashboards/Components/WidgetBody';
-import { CrosshairProvider } from '@/features/dashboards/Components/SeriesWidget';
+import { CrosshairProvider } from '@/features/dashboards/Components/Crosshair';
 import { DashboardQueryProvider } from '@/features/dashboards/DashboardQuery';
 import { DashboardGrid } from '@/features/dashboards/Components/DashboardGrid';
 import { seriesColorIndexes } from '@/features/dashboards/utils/series-order';
