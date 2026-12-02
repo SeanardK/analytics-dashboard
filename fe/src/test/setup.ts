@@ -1,8 +1,18 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, vi } from 'vitest';
+import { setAccessToken } from '@/lib/access-token';
+import { setSessionHandlers } from '@/lib/api-client';
+import { server } from '@/test/server';
 
-afterEach(cleanup);
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
+afterEach(() => {
+  cleanup();
+  server.resetHandlers();
+  setAccessToken(null);
+  setSessionHandlers(null);
+});
+afterAll(() => server.close());
 
 class Observer {
   observe() {}

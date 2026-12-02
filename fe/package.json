@@ -8,9 +8,9 @@
   },
   "packageManager": "npm@11.12.1",
   "scripts": {
-    "dev": "vite --port 4701",
+    "dev": "vite --port 4700",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview --port 4701",
+    "preview": "vite preview --port 4700",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src .storybook",
     "test": "vitest run",
