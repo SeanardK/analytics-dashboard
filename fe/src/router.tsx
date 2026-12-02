@@ -1,5 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
-import { ROUTES } from '@/constants/routes';
+import { ROUTE_PATTERNS, ROUTES } from '@/constants/routes';
 import { GuestOnly, RequireAuth } from '@/features/auth';
 import { DashboardPage } from '@/pages/dashboard';
 import { AppLayout } from '@/pages/layout';
@@ -17,7 +17,15 @@ export const routes: RouteObject[] = [
   },
   {
     element: <RequireAuth />,
-    children: [{ element: <AppLayout />, children: [{ path: ROUTES.home, element: <DashboardPage /> }] }],
+    children: [
+      {
+        element: <AppLayout />,
+        children: [
+          { path: ROUTES.home, element: <DashboardPage /> },
+          { path: ROUTE_PATTERNS.dashboard, element: <DashboardPage /> },
+        ],
+      },
+    ],
   },
   { path: '*', element: <NotFoundPage /> },
 ];

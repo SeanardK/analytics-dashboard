@@ -13,7 +13,7 @@ export function AppHeader({ email, onSignOut, signingOut = false, nav }: AppHead
   return (
     <header className="flex h-13 items-stretch border-b border-line px-3 sm:px-5">
       <div className="flex items-center border-r border-line pr-4 sm:pr-5">
-        <Brand />
+        <Brand compact />
       </div>
       <div className="flex min-w-0 flex-1 items-stretch">{nav}</div>
       <div className="flex items-center gap-3 pl-3">
