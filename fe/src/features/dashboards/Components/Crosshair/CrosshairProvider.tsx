@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
-import { CrosshairContext, type CrosshairContextValue, type CrosshairState } from '@/features/dashboards/Components/SeriesWidget/CrosshairContext';
+import { CrosshairContext, type CrosshairContextValue, type CrosshairState } from '@/features/dashboards/Components/Crosshair/CrosshairContext';
 
 export function CrosshairProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<CrosshairState>({ time: null, source: null });

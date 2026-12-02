@@ -54,3 +54,31 @@ export function fetchSeries(
     },
   });
 }
+
+export type BreakdownItem = { key: string; value: number };
+
+export type BreakdownResult = { dimension: string; items: BreakdownItem[] };
+
+export const BREAKDOWN_LIMIT = 6;
+
+export function fetchBreakdown(
+  query: DashboardQuery,
+  target: MetricTarget,
+  dimension: string,
+  signal?: AbortSignal,
+): Promise<BreakdownResult> {
+  return request('/metrics/breakdown', {
+    query: { ...baseQuery(query, target), dimension, limit: BREAKDOWN_LIMIT },
+    signal,
+    parse: (data) => {
+      if (!isRecord(data)) throw new Error('Unexpected response: breakdown');
+      return {
+        dimension: readString(data, 'dimension'),
+        items: readArray(data, 'items').map((item) => {
+          if (!isRecord(item)) throw new Error('Unexpected response: item');
+          return { key: readString(item, 'key'), value: readNumber(item, 'value') };
+        }),
+      };
+    },
+  });
+}

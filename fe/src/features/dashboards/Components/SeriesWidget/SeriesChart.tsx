@@ -1,5 +1,5 @@
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { useCrosshair } from '@/features/dashboards/Components/SeriesWidget/CrosshairContext';
+import { useCrosshair } from '@/features/dashboards/Components/Crosshair';
 import type { Aggregation, Interval } from '@/features/dashboards/types';
 import { formatAxisValue, formatBucket, formatTick } from '@/features/dashboards/utils/format-time';
 import { formatMetricValue } from '@/features/dashboards/utils/format-metric';
