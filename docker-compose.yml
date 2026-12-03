@@ -26,11 +26,23 @@ services:
       APP_URL: http://localhost:${WEB_PORT:-4700}
       JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      TRUST_PROXY: 1
       RUN_MIGRATIONS: ${RUN_MIGRATIONS:-true}
       RUN_SEED: ${RUN_SEED:-false}
       SEED_PASSWORD: ${SEED_PASSWORD:-}
     ports:
       - "127.0.0.1:${API_PORT:-3700}:3700"
+
+  web:
+    build: ./fe
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      BACKEND_URL: http://backend:3700
+    ports:
+      - "127.0.0.1:${WEB_PORT:-4700}:8080"
 
 volumes:
   mongo-data:
